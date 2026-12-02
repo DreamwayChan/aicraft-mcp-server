@@ -1,10 +1,19 @@
-# AICraft MCP Server
+# AICraft MCP Server — Injection Molding & Smart Manufacturing Process Tools
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![HMI Workbench](https://img.shields.io/badge/Open--Source_HMI-AICraft_Studio-06b6d4?logo=github)](https://github.com/DreamwayChan/aicraft-injection-molding-studio)
+[![Live Studio](https://img.shields.io/badge/Live_Demo-aicraft4injection.com%2Fstudio-10b981)](https://aicraft4injection.com/studio/)
 
-A Model Context Protocol server that gives AI agents access to **injection molding process optimization**: first-shot process recommendation and defect-driven tuning.
+A Model Context Protocol (MCP) server for **plastic injection molding and smart manufacturing** — giving AI agents (Claude, Cursor, Cline, Glama, Dify, n8n) physics-based **Scientific Molding first-shot calculation** and **25-defect closed-loop process optimization**.
 
 > This is a thin MCP client. All calculation, authentication, and billing happen on the hosted HTTPS API. No process data or algorithm code runs locally.
+
+## Companion Open-Source Visual HMI: [AICraft Studio](https://github.com/DreamwayChan/aicraft-injection-molding-studio)
+
+Prefer a visual shop-floor workbench or want to inspect screw strokes (`MEL` / `VPTL`), thermal profiles, printable A4 press setup sheets, and export ready-to-run `MCP / cURL / Python` payloads in 1 click?
+
+- **GitHub Repository (MIT, Vue 3 + IndexedDB Local-First)**: **[DreamwayChan/aicraft-injection-molding-studio](https://github.com/DreamwayChan/aicraft-injection-molding-studio)**
+- **Zero-Install Online Workbench (6 Languages + 30 Free Trial Calls)**: **[https://aicraft4injection.com/studio/](https://aicraft4injection.com/studio/)**
 
 ## What it does
 
@@ -183,6 +192,8 @@ Default units: mm, mm/s, MPa, rpm, °C, s. A request can override them with `pre
 
 ## Links
 
+- Open-Source Industrial HMI (`AICraft Studio`): https://github.com/DreamwayChan/aicraft-injection-molding-studio
+- Live HMI Workbench (Zero Install, 30 Free Calls): https://aicraft4injection.com/studio/
 - Service: https://aicraft4injection.com
 - Technical guide & FAQ: https://aicraft4injection.com/content
 - Free field/defect catalog: https://aicraft4injection.com/v1/schema
