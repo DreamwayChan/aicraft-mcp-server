@@ -62,6 +62,19 @@
                       "drying_temp_c": {
                         "type": "number",
                         "description": "Drying temperature, Celsius."
+                      },
+                      "flame_retardant_ul94": {
+                        "type": "string",
+                        "enum": ["none", "HB", "V-2", "V-1", "V-0", "5VA", "5VB"],
+                        "description": "UL94 flame-retardant rating. V-0/5VA/5VB enable thermal degradation and screw-shear guards."
+                      },
+                      "regrind_percent": {
+                        "type": "number",
+                        "description": "Regrind ratio in percent (0-100)."
+                      },
+                      "masterbatch_percent": {
+                        "type": "number",
+                        "description": "Masterbatch ratio in percent (0-20)."
                       }
                     }
                   },
@@ -98,6 +111,66 @@
                       "product_total_weight": {
                         "type": "number",
                         "description": "Total product weight in g (alternative to single_cavity x cavity_num)."
+                      },
+                      "projected_area_cm2": {
+                        "type": "number",
+                        "description": "Total projected area on parting plane, cm2. Enables clamping force calculation."
+                      },
+                      "product_length_mm": {
+                        "type": "number",
+                        "description": "Part bounding-box length, mm. Sets uncompressible low-pressure mold protection floor."
+                      },
+                      "product_width_mm": {
+                        "type": "number",
+                        "description": "Part bounding-box width, mm. Sets low-pressure mold protection floor."
+                      },
+                      "product_height_mm": {
+                        "type": "number",
+                        "description": "Part bounding-box height / depth in opening direction, mm. Sets LP mold protection and opening clearance."
+                      },
+                      "mold_ejector_stroke_mm": {
+                        "type": "number",
+                        "description": "Mold ejector total stroke, mm. First-shot ejection uses 2/3 of this distance."
+                      },
+                      "has_slider": {
+                        "type": "boolean",
+                        "description": "Whether side sliders are present (switches mold opening to 4-stage slow breakaway)."
+                      },
+                      "has_lifter": {
+                        "type": "boolean",
+                        "description": "Whether angled lifters are present (reduces first-shot ejection velocity by 50%)."
+                      },
+                      "appearance_grade": {
+                        "type": "string",
+                        "enum": ["structural", "semi_cosmetic", "cosmetic", "high_gloss", "optical_transparent", "electroplating", "precision_dimensional"],
+                        "description": "Part surface and precision grade."
+                      },
+                      "part_features": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": ["thin_wall", "thick_wall", "abrupt_wall_change", "deep_rib_boss", "metal_insert", "undercut", "long_flow", "flat_panel"]
+                        },
+                        "description": "Typical part geometry features."
+                      },
+                      "mold_flow_balance": {
+                        "type": "string",
+                        "enum": ["good", "fair", "poor"],
+                        "description": "Multi-cavity flow balance."
+                      },
+                      "venting_condition": {
+                        "type": "string",
+                        "enum": ["good", "fair", "poor", "unknown"],
+                        "description": "Mold venting condition."
+                      },
+                      "hot_runner_zones": {
+                        "type": "integer",
+                        "description": "Number of hot-runner temperature zones (1-16)."
+                      },
+                      "valve_gate_mode": {
+                        "type": "string",
+                        "enum": ["sync", "cascade"],
+                        "description": "Sequential valve-gate mode."
                       }
                     }
                   },
@@ -110,6 +183,30 @@
                       "machine_clamp_force_ton": {
                         "type": "number",
                         "description": "Clamp force, tons."
+                      },
+                      "max_opening_stroke_mm": {
+                        "type": "number",
+                        "description": "Maximum platen opening stroke, mm."
+                      },
+                      "max_closing_speed_mm_s": {
+                        "type": "number",
+                        "description": "Maximum mold closing speed, mm/s."
+                      },
+                      "max_opening_speed_mm_s": {
+                        "type": "number",
+                        "description": "Maximum mold opening speed, mm/s."
+                      },
+                      "max_ejection_stroke_mm": {
+                        "type": "number",
+                        "description": "Maximum machine ejector stroke, mm."
+                      },
+                      "max_ejection_speed_mm_s": {
+                        "type": "number",
+                        "description": "Maximum machine ejector speed, mm/s."
+                      },
+                      "max_plasticizing_g_s": {
+                        "type": "number",
+                        "description": "Maximum screw plasticizing rate, g/s."
                       },
                       "injector": {
                         "type": "object",
@@ -150,6 +247,23 @@
                   "target_shot_weight_g": {
                     "type": "number",
                     "description": "Target shot weight in g, including runner. If provided, physical stroke/VPTL is computed from it. Strongly recommended for realistic first-shot positions."
+                  },
+                  "optimization_objective": {
+                    "type": "string",
+                    "enum": ["defect_elimination", "cycle_reduction", "low_stress_optical", "material_saving"],
+                    "description": "Primary optimization direction."
+                  },
+                  "max_cycle_time_s": {
+                    "type": "number",
+                    "description": "Hard maximum allowed cycle time in seconds."
+                  },
+                  "quality_guardrails": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["high_transparency", "low_residual_stress", "no_weld_line", "no_flash", "tight_dimension", "high_strength"]
+                    },
+                    "description": "Quality metrics that must not degrade."
                   }
                 }
               },
@@ -295,7 +409,7 @@
             }
           }
         },
-        "description": "Recommend first-shot process settings before any trial. Costs 1 call. Required: polymer.polymer_abbreviation, mold.product_ave_thickness, machine.injector.injector_screw_diameter_mm. Pass business_id (your job ID, no prefix) to store the process; the result returns process_no for a later optimize call. Strongly recommended: shot mass via target_shot_weight_g or mold.single_cavity_part_weight_g+cavity_num+runner_weight, otherwise screw positions (VPTL/MEL/IL) are range midpoints. machine_barrel_temperature_stage is a COUNT of zones (4 or 5), not a temperature; product_max_length is flow length in mm (100-500), not wall thickness."
+        "description": "Recommend first-shot process settings before any trial. Costs 1 call. Required: polymer.polymer_abbreviation, mold.product_ave_thickness, machine.injector.injector_screw_diameter_mm. Pass business_id (your job ID, no prefix) to store the process; the result returns process_no for a later optimize call. Strongly recommended: shot mass via target_shot_weight_g or mold.single_cavity_part_weight_g+cavity_num+runner_weight, otherwise screw positions (VPTL/MEL/IL) are range midpoints. Optional mold envelope/stroke fields (projected_area_cm2, product_length_mm, product_width_mm, product_height_mm, mold_ejector_stroke_mm, max_opening_stroke_mm) enable clamping force, opening/closing LP protection, ejection, and total cycle-time calculation. machine_barrel_temperature_stage is a COUNT of zones (4 or 5), not a temperature; product_max_length is flow length in mm (100-500), not wall thickness."
       }
     },
     "/v1/optimize": {
@@ -309,13 +423,26 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": true,
-                "required": [
-                  "defect_info"
-                ],
                 "properties": {
+                  "optimization_objective": {
+                    "type": "string",
+                    "enum": ["defect_elimination", "cycle_reduction", "low_stress_optical", "material_saving"],
+                    "description": "Primary optimization objective. Default defect_elimination requires defect_info; cycle_reduction, low_stress_optical, and material_saving allow defect_info to be omitted."
+                  },
+                  "max_cycle_time_s": {
+                    "type": "number",
+                    "description": "Hard maximum allowed cycle time in seconds."
+                  },
+                  "quality_guardrails": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["high_transparency", "low_residual_stress", "no_weld_line", "no_flash", "tight_dimension", "high_strength"]
+                    },
+                    "description": "Quality metrics that must not degrade during tuning."
+                  },
                   "defect_info": {
                     "type": "array",
-                    "minItems": 1,
                     "items": {
                       "type": "object",
                       "required": [
@@ -760,7 +887,7 @@
             }
           }
         },
-        "description": "Adjust process for a defect. Costs 1 call. Preferred: pass business_id (from first-shot) or process_no (returned by first-shot) plus defect_info only - the server loads the stored process; current_params is optional. Fallback if not stored: pass current_params with the COMPLETE process from first-shot parameters; sending only a few keys gives wrong results. Optional measurements: actual_mould_temp, actual_injection_peak_pressure, actual_fast_injection_speed, min_buffer_position, actual_vp_position, actual_product_weight."
+        "description": "Adjust process for a defect. Costs 1 call. Preferred: pass business_id (from first-shot) or process_no (returned by first-shot) plus defect_info only - the server loads the stored process; current_params is optional. Fallback if not stored: pass current_params with the COMPLETE process from first-shot parameters; sending only a few keys gives wrong results. Optional measurements: actual_mould_temp, actual_injection_peak_pressure, actual_fast_injection_speed, min_buffer_position, actual_vp_position, actual_product_weight. Result includes thinking.trial_contract with controlled-trial verification steps, stop conditions, coupled risk warnings, and reverse-order prefix rollback values."
       }
     }
   }

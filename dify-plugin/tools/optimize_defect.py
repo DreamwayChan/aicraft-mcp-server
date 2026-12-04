@@ -38,13 +38,18 @@ class OptimizeDefectTool(Tool):
     def _invoke(self, tool_parameters: dict[str, Any]) -> Generator[ToolInvokeMessage]:
         api_key = str(self.runtime.credentials.get("api_key") or "")
 
+        objective = str(tool_parameters.get("optimization_objective") or "defect_elimination").strip().lower()
+        if objective not in ("defect_elimination", "cycle_reduction", "low_stress_optical", "material_saving"):
+            objective = "defect_elimination"
+
         defect_code = str(tool_parameters.get("defect_code") or "").strip()
         severity = str(tool_parameters.get("defect_severity") or "moderate").strip().lower()
-        defects: list[dict[str, Any]] = [{"desc": defect_code, "level": severity}]
-
-        fb = str(tool_parameters.get("previous_step_feedback") or "").strip().lower()
-        if fb in ("good", "bad"):
-            defects[0]["feedback"] = fb
+        defects: list[dict[str, Any]] = []
+        if defect_code and defect_code.upper() != "NONE":
+            defects.append({"desc": defect_code, "level": severity})
+            fb = str(tool_parameters.get("previous_step_feedback") or "").strip().lower()
+            if fb in ("good", "bad"):
+                defects[0]["feedback"] = fb
 
         sec_code = str(tool_parameters.get("secondary_defect_code") or "").strip()
         sec_sev = str(tool_parameters.get("secondary_defect_severity") or "").strip().lower()
@@ -57,6 +62,7 @@ class OptimizeDefectTool(Tool):
             return
 
         payload: dict[str, Any] = {
+            "optimization_objective": objective,
             "defect_info": defects,
             "trace": True,
         }

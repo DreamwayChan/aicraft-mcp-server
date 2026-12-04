@@ -18,9 +18,25 @@ description:
     FALLBACK (Option B): if no archive ID exists, pass current_params_json with ALL ~50 parameters from first_shot_setup (including ML0, MEL, VPTL, IP*, IV*, IL*).
     Supply any known trial measurements (actual_mould_temp, actual_injection_peak_pressure, actual_fast_injection_speed, min_buffer_position, actual_vp_position, actual_product_weight) to activate safety guards.
 parameters:
+  - name: optimization_objective
+    type: string
+    required: false
+    label:
+      en_US: Optimization Objective
+      zh_Hans: 优化目标模式
+      ja_JP: 最適化目的モード
+      pt_BR: Objetivo de Otimização
+    human_description:
+      en_US: "'defect_elimination' (default), 'cycle_reduction', 'low_stress_optical', or 'material_saving'."
+      zh_Hans: "'defect_elimination'（默认缺陷消除）、'cycle_reduction'（缩周期）、'low_stress_optical'（光学低应力）或 'material_saving'（省料降克重）。"
+      ja_JP: "'defect_elimination', 'cycle_reduction', 'low_stress_optical', 'material_saving'。"
+      pt_BR: "'defect_elimination', 'cycle_reduction', 'low_stress_optical' ou 'material_saving'."
+    llm_description: "Optimization mode: 'defect_elimination' (default), 'cycle_reduction', 'low_stress_optical', or 'material_saving'. When set to one of the 3 proactive objectives, defect_code may be omitted or 'NONE'."
+    form: llm
+
   - name: defect_code
     type: string
-    required: true
+    required: false
     label:
       en_US: Primary Defect Code
       zh_Hans: 主缺陷代码
@@ -36,7 +52,7 @@ parameters:
 
   - name: defect_severity
     type: string
-    required: true
+    required: false
     label:
       en_US: Defect Severity (mild / moderate / severe / critical)
       zh_Hans: 缺陷严重程度 (mild / moderate / severe / critical)

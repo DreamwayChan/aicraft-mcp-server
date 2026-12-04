@@ -81,6 +81,15 @@ _TOOLS = (
             "instead of physically computed values - the result will NOT be realistic. "
             "machine_barrel_temperature_stage is a COUNT of zones (4 or 5), NOT a temperature. "
             "product_max_length is the melt flow length in mm (100-500), not wall thickness. "
+            "Optional full-cycle motion inputs: pass mold.projected_area_cm2, "
+            "mold.product_length_mm / product_width_mm / product_height_mm, "
+            "mold.mold_ejector_stroke_mm, mold.has_slider / has_lifter, and "
+            "machine.max_opening_stroke_mm / max_ejection_stroke_mm to also compute "
+            "clamping force, opening/closing LP protection, ejection, and total cycle time. "
+            "Optional P1 shop-floor semantics: mold.appearance_grade, mold.part_features, "
+            "mold.mold_flow_balance, mold.venting_condition, mold.hot_runner_zones (1-16), "
+            "mold.valve_gate_mode (sync/cascade), polymer.flame_retardant_ul94, "
+            "polymer.regrind_percent, optimization_objective, and quality_guardrails. "
             "Also pass business_id (your own job ID, no prefix) so the result is stored and a "
             "later optimize call needs only business_id + defect_info; the result returns "
             "process_no and process_index_id."
@@ -90,7 +99,9 @@ _TOOLS = (
     {
         "name": "optimize",
         "description": (
-            "Adjust the current process for one observed defect. Costs 1 call. "
+            "Adjust the current process for an observed defect OR a proactive objective "
+            "(optimization_objective: defect_elimination | cycle_reduction | low_stress_optical "
+            "| material_saving; defect_info is optional for the last three). Costs 1 call. "
             "PREFERRED (option A): pass business_id (the same ID you used in first_shot) "
             "plus defect_info only - the server loads the stored previous process from "
             "the archive automatically, so you do NOT need to resend all parameters. "
@@ -103,7 +114,9 @@ _TOOLS = (
             "produces wrong results. defect_info is an array of "
             "{desc: defect code, level: severity}. Call schema first for defect codes. "
             "Also pass available context (polymer_abbreviation, product_ave_thickness, "
-            "injector_max_injection_pressure, actual_injection_peak_pressure) when known."
+            "injector_max_injection_pressure, actual_injection_peak_pressure) when known. "
+            "Result includes thinking.trial_contract with controlled-trial verification "
+            "steps, stop conditions, coupled risk warnings, and reverse-order rollback."
         ),
         "inputSchema": _OPTIMIZE_SCHEMA,
     },
